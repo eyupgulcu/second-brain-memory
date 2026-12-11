@@ -3,11 +3,24 @@ name: second-brain-memory
 description: Give an agent durable, source-linked memory inside a plain markdown vault. Covers the session-start load order, one-line dated rules with good/bad examples (global versus project-scoped, with pointers and a detail file), per-session cards that parallel sessions do not overwrite, threads, source-linked knowledge notes with an index, receipts, size budgets, and verbatim archiving with decision extraction. Use when setting up or maintaining a personal knowledge vault, when the user corrects the agent and the correction should stick, when memory files grow too large, or when work should survive across sessions.
 ---
 
-# Second-brain memory (v2)
+# Second-brain memory (v2.1)
 
 Memory that lives in markdown files the user can read, edit and version. Files are the truth; any index,
-hook or script is disposable. `scripts/brain.py` (Python 3, stdlib only) handles the mechanical parts:
-loading within a budget, hygiene checks and archiving. Everything else is agent judgment.
+hook or script is disposable. `scripts/brain.py` (Python 3.8+, stdlib only) handles the mechanical parts;
+everything else is agent judgment.
+
+| Command | Use it to |
+|---|---|
+| `context` / `prompt-hook` | load memory at session start; add the time and matching vault passages to each prompt |
+| `search "<words>"` | find where something was discussed before asking the user |
+| `read <path>` then `edit --file req.json` | change an existing note only if it has not changed since you read it; a backup is kept |
+| `receipt --summary .. --ref ..` | record finished work; refuses refs that do not exist, stores their SHA-256 |
+| `task add/list/done` | keep tasks in `companion/Tasks.md` (`- [ ] T3 · date · text #project`) |
+| `homepage <project>` | refresh the auto status block of `projects/<p>/README.md`; text outside the block stays |
+| `check` / `compact` | find hygiene problems; archive old entries verbatim |
+| `sync` / `doctor` / `update` | git sync of the vault; health report; update this skill with rollback |
+
+Run any command with `--vault <path> --dir <companion folder>`; `brain.py <command> -h` shows options.
 
 ## Principles
 
@@ -129,7 +142,8 @@ Receipts and session cards are logs, not knowledge; synthesis into notes is the 
 
 1. Read the hygiene warnings; compact first if one names a file you are about to write.
 2. Session card (your own), then threads, then rules, Core, Journal, knowledge as warranted.
-3. Receipt last, linking the files above. Read existing human notes before editing; edit in place.
+3. Receipt last (`brain.py receipt`), linking the files above. Edit existing human notes with
+   `read` + `edit` so a change made meanwhile by the user or another session is never overwritten.
 
 ## Maintenance
 
@@ -141,4 +155,6 @@ Receipts and session cards are logs, not knowledge; synthesis into notes is the 
 - Two memory systems at once (for example a vault plus a tool's built-in memory) is fine if each has a job:
   the vault holds the user's world; the built-in memory holds short notes on how to work with the user,
   one fact per file, linked by name. Do not copy the same fact into both.
-- Keep the vault in git with a scheduled sync if the user wants history; it is the cheapest undo.
+- Keep the vault in git and run `brain.py sync` on a schedule (cron, Task Scheduler) if the user wants
+  history; it is the cheapest undo. On a conflict, sync stops and pushes nothing.
+- `brain.py doctor` after setup or when something feels off; `brain.py update --check` for new versions.

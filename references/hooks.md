@@ -26,10 +26,30 @@ Useful additions, each a separate hook entry:
 
 - **Stop:** run `brain.py check`, so the agent sees hygiene problems before it ends the turn (it prints one
   `ok` line when there are none).
-- **UserPromptSubmit:** inject the current time, so cards carry the real time rather than a guess. Example
-  command: `python3 -c "import datetime; print('now=' + datetime.datetime.now().astimezone().isoformat(timespec='minutes'))"`.
+- **UserPromptSubmit:** `brain.py prompt-hook --vault "$CLAUDE_PROJECT_DIR"` prints the current time (so
+  cards carry the real time) and up to five vault passages that match the prompt, within `--budget` chars
+  (default 3000). This is what stops the agent from asking again about things already discussed. It scans
+  the markdown on every prompt; expect well under a second for a few thousand notes.
 
 Keep hook output short. Everything a hook prints is paid for in context on every session or turn.
+
+## Scheduled sync
+
+- macOS / Linux cron, every 15 minutes: `*/15 * * * * cd <vault> && python3 <skill>/scripts/brain.py sync`
+- Windows: a Task Scheduler task running `py -3 <skill>\scripts\brain.py sync --vault <vault>`.
+
+## Using it from a phone
+
+The vault needs a machine that runs Python, so a phone alone works through a cloud agent:
+
+1. Put the vault in a private GitHub repository, with this skill in `.claude/skills/second-brain-memory`
+   and the hooks in `.claude/settings.json` (paths relative to `$CLAUDE_PROJECT_DIR`).
+2. Open Claude Code from the Claude mobile app (or claude.ai/code) on that repository. The session runs in
+   a cloud sandbox with Python and git, so hooks and `brain.py` work as on a computer.
+3. Cloud sessions usually commit to a branch; merge it on GitHub (the app or the site) so the next session
+   starts from the updated memory.
+4. To read notes on the phone, any markdown app that syncs with git works (for example Obsidian with a
+   git plugin).
 
 ## Other agents
 
